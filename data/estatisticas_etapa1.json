@@ -1,5 +1,5 @@
 {
-  "id_lote": "20261129010127-dc5e13",
+  "id_lote": "20261129014625-fa2e1a",
   "periodos": [
     "2025-01",
     "2025-02"
@@ -37,7 +37,7 @@
   },
   "data_min": "01/01/2025",
   "data_max": "31/12/2025",
-  "duracao_total_seg": 291,
+  "duracao_total_seg": 226,
   "verificacoes_ok": 13,
   "verificacoes_total": 13,
   "verificacoes": [

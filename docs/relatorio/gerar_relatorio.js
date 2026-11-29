@@ -23,7 +23,8 @@ const INTEGRANTES = [
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const [AIRON, INGRID, JOAO, JOSE, STELLA] = INTEGRANTES;
 const MAIUSC = (n) => n.toLocaleUpperCase("pt-BR");
-const INSTITUICAO = "SENAC EAD";
+const INSTITUICAO = "CENTRO UNIVERSITÁRIO SENAC";
+const INSTITUICAO_TEXTO = "Centro Universitário Senac (Senac EAD)";
 const CURSO = "SUPERIOR DE TECNOLOGIA EM BANCO DE DADOS";
 const DISCIPLINA = "Projeto Integrador: Apoio Decisório aos Negócios (5º semestre)";
 const EQUIPE = "PI2604";
@@ -43,42 +44,67 @@ const P = (conteudo, o = {}) => new Paragraph({
   children: Array.isArray(conteudo) ? conteudo : [txt(conteudo)],
   ...o,
 });
-// texto com trechos em itálico (termos estrangeiros) / negrito: marcação ~italico~ e **negrito**
-function rico(s) {
+// Termos estrangeiros sempre em itálico (roteiro do PI, item 3.2). A busca ignora identificadores
+// de código (anp_silver, flag_outlier...), pois "_" conta como letra na fronteira de palavra.
+const ESTRANGEIROS = [
+  "Business Intelligence", "data warehouse", "DataFrames?", "pipeline", "batch", "download", "landing",
+  "layout", "hash", "outliers?", "trim", "cluster", "master", "worker", "backup", "cloud", "commits?",
+  "containers?", "silver", "gold",
+];
+const RE_ESTRANG = new RegExp(`(?<![\\w/.-])(?:${ESTRANGEIROS.join("|")})(?![\\w/-])`, "gi");
+function comItalico(s, o = {}) {
+  if (o.semAuto) { const { semAuto, ...r } = o; return [txt(s, r)]; }
+  const partes = [];
+  let i = 0, m;
+  RE_ESTRANG.lastIndex = 0;
+  while ((m = RE_ESTRANG.exec(s))) {
+    if (m.index > i) partes.push(txt(s.slice(i, m.index), o));
+    partes.push(txt(m[0], { ...o, italics: true }));
+    i = m.index + m[0].length;
+  }
+  if (i < s.length) partes.push(txt(s.slice(i), o));
+  return partes;
+}
+// texto com trechos em itálico / negrito: marcação ~italico~ e **negrito** (o = formatação base)
+function rico(s, o = {}) {
   const partes = [];
   const re = /(\*\*[^*]+\*\*|~[^~]+~)/g;
   let i = 0, m;
   while ((m = re.exec(s))) {
-    if (m.index > i) partes.push(txt(s.slice(i, m.index)));
+    if (m.index > i) partes.push(...comItalico(s.slice(i, m.index), o));
     const t = m[0];
-    if (t.startsWith("**")) partes.push(txt(t.slice(2, -2), { bold: true }));
-    else partes.push(txt(t.slice(1, -1), { italics: true }));
+    if (t.startsWith("**")) partes.push(...comItalico(t.slice(2, -2), { ...o, bold: true }));
+    else { const { semAuto, ...r } = o; partes.push(txt(t.slice(1, -1), { ...r, italics: true })); }
     i = m.index + t.length;
   }
-  if (i < s.length) partes.push(txt(s.slice(i)));
+  if (i < s.length) partes.push(...comItalico(s.slice(i), o));
   return partes;
 }
 const PR = (s, o) => P(rico(s), o);
 const centro = (t, o = {}, p = {}) => new Paragraph({
-  alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: [txt(t, o)], ...p,
+  alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: rico(t, o), ...p,
 });
 const vazio = (n = 1) => Array.from({ length: n }, () => new Paragraph({ spacing: { line: 360 }, children: [txt("")] }));
 const quebra = () => new Paragraph({ children: [new PageBreak()] });
 const H1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [txt(t.toUpperCase(), { bold: true })] });
-const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [txt(t, { bold: true })] });
+const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: rico(t, { bold: true }) });
 const H3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [txt(t, { bold: false, italics: false })] });
 const marcador = (s) => new Paragraph({
   numbering: { reference: "marcadores", level: 0 }, alignment: AlignmentType.JUSTIFIED,
   spacing: { line: 360 }, children: rico(s),
 });
-// Legendas numeradas no próprio texto, com estilo dedicado: as listas de ilustrações e de
-// quadros são montadas pelo Word a partir desses estilos (campo TOC \\t), sem depender de SEQ.
+// Legendas no padrão do Word: "Figura {SEQ Figura} – título". As listas de ilustrações, quadros e
+// tabelas usam TOC \\c "Figura" (independe do idioma do Word, ao contrário de TOC \\t "estilo,nível",
+// cujo separador vira ";" no Word em português e deixa a lista vazia ao atualizar os campos).
+// O número vai como marcador e é trocado por um campo SEQ já calculado em posProcessar(), para o
+// documento abrir numerado sem pedir atualização.
 const contador = {};
 const legenda = (rotulo, titulo) => {
   contador[rotulo] = (contador[rotulo] || 0) + 1;
+  const o = { size: 20, bold: true };
   return new Paragraph({
     style: `Legenda${rotulo}`, keepNext: true,
-    children: [txt(`${rotulo} ${contador[rotulo]} – ${titulo}`, { size: 20, bold: true })],
+    children: [txt(`${rotulo} `, o), txt(`§SEQ:${rotulo}:${contador[rotulo]}§`, o), ...rico(` – ${titulo}`, o)],
   });
 };
 const fonte = (t = "Fonte: elaborado pelos autores (2026).") => new Paragraph({
@@ -109,7 +135,7 @@ function quadro(rotulo, titulo, cab, linhas, largurasCm, f) {
     borders: { top: BORDA, bottom: BORDA, left: BORDA, right: BORDA },
     children: String(t).split("\n").map((l) => new Paragraph({
       alignment: negrito ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { line: 240 },
-      children: [new TextRun({ text: l, font: FONTE, size: 20, bold: negrito })],
+      children: rico(l, { size: 20, bold: negrito }),
     })),
   });
   return [legenda(rotulo, titulo),
@@ -117,6 +143,34 @@ function quadro(rotulo, titulo, cab, linhas, largurasCm, f) {
       width: { size: total, type: WidthType.DXA }, columnWidths: larg,
       rows: [new TableRow({ tableHeader: true, children: cab.map((c, i) => cel(c, true, i)) }),
              ...linhas.map((l) => new TableRow({ cantSplit: true, children: l.map((c, i) => cel(c, false, i)) }))],
+    }),
+    fonte(f)];
+}
+
+// tabela estatística (normas de apresentação tabular do IBGE, adotadas pela ABNT): dados numéricos,
+// sem bordas laterais nem linhas internas; traços apenas no cabeçalho e no fechamento
+const SEM = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+function tabela(rotulo, titulo, cab, linhas, largurasCm, numericas = [], f) {
+  const larg = largurasCm.map(CM);
+  const total = larg.reduce((a, b) => a + b, 0);
+  // keepNext em todas as linhas menos a última: a tabela não é partida entre páginas
+  const cel = (t, i, { cabecalho = false, ultima = false } = {}) => new TableCell({
+    width: { size: larg[i], type: WidthType.DXA },
+    margins: { top: 40, bottom: 40, left: 80, right: 80 },
+    verticalAlign: VerticalAlign.CENTER,
+    borders: { left: SEM, right: SEM, top: cabecalho ? BORDA : SEM, bottom: cabecalho || ultima ? BORDA : SEM },
+    children: [new Paragraph({
+      alignment: cabecalho ? AlignmentType.CENTER : numericas.includes(i) ? AlignmentType.RIGHT : AlignmentType.LEFT,
+      spacing: { line: 240 }, keepNext: !ultima, children: rico(String(t), { size: 20, bold: cabecalho }),
+    })],
+  });
+  return [legenda(rotulo, titulo),
+    new Table({
+      width: { size: total, type: WidthType.DXA }, columnWidths: larg,
+      borders: { top: SEM, bottom: SEM, left: SEM, right: SEM, insideHorizontal: SEM, insideVertical: SEM },
+      rows: [new TableRow({ tableHeader: true, children: cab.map((c, i) => cel(c, i, { cabecalho: true })) }),
+             ...linhas.map((l, k) => new TableRow({ cantSplit: true,
+               children: l.map((c, i) => cel(c, i, { ultima: k === linhas.length - 1 })) }))],
     }),
     fonte(f)];
 }
@@ -137,18 +191,21 @@ const capa = [
 
 const folhaRosto = [
   quebra(),
+  centro(INSTITUICAO, { bold: true, size: 28 }),
+  centro(CURSO, { bold: true, size: 28 }),
+  ...vazio(1),
   ...INTEGRANTES.map((n) => centro(MAIUSC(n))),
   centro(`EQUIPE ${EQUIPE}`, { bold: true }),
-  ...vazio(4),
+  ...vazio(2),
   centro(TITULO, { bold: true, size: 28 }),
   ...vazio(3),
   new Paragraph({
     alignment: AlignmentType.JUSTIFIED, indent: { left: CM(8) }, spacing: { line: 240 },
     children: [txt(`Trabalho da disciplina ${DISCIPLINA}, desenvolvido pela equipe ${EQUIPE} como exigência ` +
       "para a obtenção de nota parcial do curso Superior de " +
-      `Tecnologia em Banco de Dados – ${INSTITUICAO}, sob orientação da Professora ${PROFESSORA}.`, { size: 22 })],
+      `Tecnologia em Banco de Dados – ${INSTITUICAO_TEXTO}, sob orientação da Professora ${PROFESSORA}.`, { size: 22 })],
   }),
-  ...vazio(8),
+  ...vazio(6),
   centro(LOCAL), centro(ANO),
 ];
 
@@ -158,20 +215,17 @@ const resumo = [
   centro("RESUMO", { bold: true }),
   ...vazio(1),
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { line: 240 }, children: rico(
-    "Este trabalho apresenta o planejamento e a primeira implementação de uma solução de apoio decisório aos " +
-    "negócios baseada na Série Histórica de Preços de Combustíveis publicada pela Agência Nacional do Petróleo, " +
-    "Gás Natural e Biocombustíveis (ANP). A solução adota a arquitetura medalhão, organizada nas camadas bronze, " +
-    "silver e gold, com processamento distribuído em Apache Spark (PySpark), persistência em MySQL e " +
-    "infraestrutura conteinerizada com Docker. São definidos as atividades de apoio decisório, as perguntas de " +
-    "negócio, os indicadores e o modelo dimensional em esquema estrela, bem como cada etapa do processo de " +
-    `extração, transformação e carga (ETL). Na execução preliminar, ${fmt(totalBronze)} registros de ` +
-    `${S.periodos.length} semestres foram ingeridos, ${fmt(totalSilver)} foram aprovados nas regras de ` +
-    `qualidade e carregados no modelo dimensional, com taxa de rejeição de ${pct(S.taxa_rejeicao)}. O resultado ` +
-    "é uma base confiável e auditável para análises de preço, competitividade regional e paridade entre " +
-    "combustíveis.") }),
+    "Este trabalho apresenta o planejamento e a primeira implementação de uma solução de apoio decisório " +
+    "baseada na Série Histórica de Preços de Combustíveis da Agência Nacional do Petróleo, Gás Natural e " +
+    "Biocombustíveis (ANP). A solução adota a arquitetura medalhão (camadas bronze, silver e gold), com " +
+    "processamento em Apache Spark, persistência em MySQL e infraestrutura em Docker. São definidos as " +
+    "perguntas de negócio, os indicadores, o modelo dimensional em esquema estrela e as etapas do ETL. Na " +
+    `execução preliminar, ${fmt(totalBronze)} registros de ${S.periodos.length} semestres foram ingeridos e ` +
+    `${fmt(totalSilver)} (${pct(totalSilver / totalBronze * 100)}) foram aprovados nas regras de qualidade e ` +
+    "carregados no modelo dimensional.") }),
   ...vazio(1),
   new Paragraph({ spacing: { line: 240 }, children: [txt("Palavras-chave: ", { bold: true }),
-    txt("Business Intelligence; ETL; arquitetura medalhão; Apache Spark; modelagem dimensional; combustíveis.")] }),
+    ...rico("Business Intelligence; ETL; arquitetura medalhão; Apache Spark; modelagem dimensional; combustíveis.")] }),
 ];
 
 // Sumário e listas: campos TOC já preenchidos (páginas conferidas na renderização do Word de
@@ -179,40 +233,45 @@ const resumo = [
 // clique com o botão direito no sumário/lista > Atualizar campo, ou ajuste PAGINAS abaixo.
 const LARGURA_TEXTO = 11906 - CM(3) - CM(2);
 const PAGINAS = {
-  figuras: [8, 10, 12],
-  quadros: [9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 19],
+  figuras: [9, 11, 13],
+  quadros: [10, 11, 12, 13, 14, 16, 17, 20, 20],
+  tabelas: [19, 19],
   sumario: [
-    [1, "1 INTRODUÇÃO E OBJETIVO DO PI", 6], [2, "1.1 Objetivo geral", 6], [2, "1.2 Objetivos específicos", 6],
-    [2, "1.3 Justificativa", 7], [1, "2 VISÃO GERAL DA SOLUÇÃO PROPOSTA", 8], [2, "2.1 Escolha da fonte de dados", 8],
-    [2, "2.2 Tecnologias e infraestrutura", 9], [1, "3 DEFINIÇÃO DAS ATIVIDADES DE APOIO DECISÓRIO AOS NEGÓCIOS", 11],
-    [2, "3.1 Público-alvo e decisões apoiadas", 11], [2, "3.2 Perguntas de negócio e indicadores", 11],
-    [2, "3.3 Modelo dimensional", 12], [3, "3.3.1 Processo de negócio e grão", 12], [3, "3.3.2 Dimensões", 12],
-    [3, "3.3.3 Fato e medidas", 13], [2, "3.4 Objetivos e resultados esperados do modelo", 13],
-    [1, "4 DEFINIÇÃO DO PROCESSO DE EXTRAÇÃO, TRANSFORMAÇÃO E CARGA (ETL)", 15], [2, "4.1 Extração", 15],
-    [2, "4.2 Camada bronze", 16], [2, "4.3 Camada silver", 16], [2, "4.4 Camada gold", 17],
-    [2, "4.5 Orquestração, auditoria e segurança", 17], [2, "4.6 Resultados da execução preliminar", 17],
-    [1, "5 ORGANIZAÇÃO DA EQUIPE E PRÓXIMOS PASSOS", 19], [1, "REFERÊNCIAS", 20],
+    [1, "1 INTRODUÇÃO E OBJETIVO DO PI", 7], [2, "1.1 Objetivo geral", 7], [2, "1.2 Objetivos específicos", 7],
+    [2, "1.3 Justificativa", 8], [1, "2 VISÃO GERAL DA SOLUÇÃO PROPOSTA", 9], [2, "2.1 Escolha da fonte de dados", 9],
+    [2, "2.2 Tecnologias e infraestrutura", 10], [1, "3 DEFINIÇÃO DAS ATIVIDADES DE APOIO DECISÓRIO AOS NEGÓCIOS", 12],
+    [2, "3.1 Público-alvo e decisões apoiadas", 12], [2, "3.2 Perguntas de negócio e indicadores", 12],
+    [2, "3.3 Modelo dimensional", 13], [3, "3.3.1 Processo de negócio e grão", 13], [3, "3.3.2 Dimensões", 13],
+    [3, "3.3.3 Fato e medidas", 14], [2, "3.4 Objetivos e resultados esperados do modelo", 14],
+    [1, "4 DEFINIÇÃO DO PROCESSO DE EXTRAÇÃO, TRANSFORMAÇÃO E CARGA (ETL)", 16], [2, "4.1 Extração", 16],
+    [2, "4.2 Camada bronze", 17], [2, "4.3 Camada silver", 17], [2, "4.4 Camada gold", 18],
+    [2, "4.5 Orquestração, auditoria e segurança", 18], [2, "4.6 Resultados da execução preliminar", 18],
+    [1, "5 ORGANIZAÇÃO DA EQUIPE E PRÓXIMOS PASSOS", 20], [1, "6 CONSIDERAÇÕES PARCIAIS", 21],
+    [1, "REFERÊNCIAS", 22],
   ],
 };
 const entradaLista = (texto, pagina, nivel = 1, negrito = false) => new Paragraph({
   tabStops: [{ type: TabStopType.RIGHT, position: LARGURA_TEXTO, leader: "dot" }],
   indent: { left: CM(0.5 * (nivel - 1)), right: CM(0.6), hanging: 0 },
-  spacing: { line: 360, before: 0, after: nivel === 1 ? 60 : 0 },
-  children: [new TextRun({ font: FONTE, size: 24, bold: negrito, children: [texto, new Tab(), String(pagina)] })],
+  spacing: { line: 360, before: 0, after: 0 },
+  children: [...rico(texto, { bold: negrito }), new TextRun({ font: FONTE, size: 24, bold: negrito, children: [new Tab(), String(pagina)] })],
 });
 const legendasDe = (rotulo) => {
   const fonteJs = fs.readFileSync(__filename, "utf8");
-  return [...fonteJs.matchAll(new RegExp(`(?:figura|quadro)\\("${rotulo}", "([^"]+)"`, "g"))].map((m) => m[1]);
+  return [...fonteJs.matchAll(new RegExp(`(?:figura|quadro|tabela)\\("${rotulo}", "([^"]+)"`, "g"))].map((m) => m[1]);
 };
 const listaPreenchida = (rotulo, paginas) => legendasDe(rotulo).map(
   (t, i) => entradaLista(`${rotulo} ${i + 1} – ${t}`, paginas[i]));
 
 const listaFig = [quebra(), centro("LISTA DE ILUSTRAÇÕES", { bold: true }), ...vazio(1),
-  new TableOfContents("Lista de ilustrações", { hyperlink: true, stylesWithLevels: [new StyleLevel("Legenda Figura", 1)],
+  new TableOfContents("Lista de ilustrações", { hyperlink: true, captionLabelIncludingNumbers: "Figura",
     contentChildren: listaPreenchida("Figura", PAGINAS.figuras) })];
 const listaQuad = [quebra(), centro("LISTA DE QUADROS", { bold: true }), ...vazio(1),
-  new TableOfContents("Lista de quadros", { hyperlink: true, stylesWithLevels: [new StyleLevel("Legenda Quadro", 1)],
+  new TableOfContents("Lista de quadros", { hyperlink: true, captionLabelIncludingNumbers: "Quadro",
     contentChildren: listaPreenchida("Quadro", PAGINAS.quadros) })];
+const listaTab = [quebra(), centro("LISTA DE TABELAS", { bold: true }), ...vazio(1),
+  new TableOfContents("Lista de tabelas", { hyperlink: true, captionLabelIncludingNumbers: "Tabela",
+    contentChildren: listaPreenchida("Tabela", PAGINAS.tabelas) })];
 const sumario = [quebra(), centro("SUMÁRIO", { bold: true }), ...vazio(1),
   new TableOfContents("Sumário", { hyperlink: true, headingStyleRange: "1-3",
     contentChildren: PAGINAS.sumario.map(([n, t, pg]) => entradaLista(t, pg, n, n === 1)) })];
@@ -434,7 +493,9 @@ const etl = [
   PR("A camada gold é reconstruída a partir da silver a cada execução. A dim_tempo é gerada como calendário " +
      "contínuo entre a menor e a maior data de coleta. As demais dimensões recebem chaves substitutas " +
      "sequenciais, ordenadas pela chave natural. A dim_revenda adota a estratégia de dimensão de mudança lenta " +
-     "do tipo 1. A carga respeita a ordem imposta pelas chaves estrangeiras (dimensões antes da fato), e o " +
+     "do tipo 1. As chaves estrangeiras são declaradas no próprio SGBD, que passa a garantir a integridade " +
+     "referencial do modelo (ELMASRI; NAVATHE, 2018). Por isso, a carga respeita a ordem imposta por elas " +
+     "(dimensões antes da fato), e o " +
      "processo é validado pela igualdade entre o número de linhas da fato e da silver, pela reconciliação da " +
      "soma de valor_venda e pela ausência de chaves órfãs."),
   H2("4.5 Orquestração, auditoria e segurança"),
@@ -446,8 +507,9 @@ const etl = [
      "e governança de sistemas de informação. As regras da silver são cobertas por testes unitários automatizados."),
   H2("4.6 Resultados da execução preliminar"),
   PR(`A execução completa do ~pipeline~ (lote ${S.id_lote}) processou ${S.periodos.length} semestres no cluster ` +
-     `Spark em aproximadamente ${fmt(Math.round(S.duracao_total_seg / 60))} minutos. O Quadro 8 apresenta os volumes por camada.`),
-  ...quadro("Quadro", "Volumes processados por camada",
+     `Spark em aproximadamente ${fmt(Math.round(S.duracao_total_seg / 60))} minutos. A Tabela 1 apresenta os ` +
+     "volumes por camada, e a Tabela 2, os registros enviados à quarentena."),
+  ...tabela("Tabela", "Volumes processados por camada",
     ["Camada / tabela", "Registros", "Observação"],
     [
       ["Landing / bronze (precos_combustiveis_raw)", fmt(S.bronze_total), linhasPeriodo],
@@ -460,9 +522,9 @@ const etl = [
       ["Gold (dim_revenda)", fmt(S.gold.dim_revenda), "revendas distintas"],
       ["Gold (dim_bandeira)", fmt(S.gold.dim_bandeira), "distribuidoras e bandeira branca"],
       ["Gold (agregados)", fmt(S.gold.agg_preco_mensal_uf_produto + S.gold.agg_preco_mensal_bandeira), "linhas mensais por UF/produto e bandeira/produto"],
-    ], [5.8, 2.6, 7.6]),
-  ...quadro("Quadro", "Registros em quarentena por motivo",
-    ["Motivo", "Registros", "% da bronze"], rej, [7.0, 4.0, 5.0]),
+    ], [5.8, 2.6, 7.6], [1]),
+  ...tabela("Tabela", "Registros em quarentena por motivo",
+    ["Motivo", "Registros", "% da bronze"], rej, [7.0, 4.0, 5.0], [1, 2]),
   PR(`Todas as verificações de integridade foram aprovadas (${S.verificacoes_ok} de ${S.verificacoes_total}). ` +
      `Como demonstração de uso, a camada gold já responde às perguntas de negócio: em ${S.exemplo.ano_mes}, ` +
      `o preço médio nacional da gasolina comum foi de ${brl(S.exemplo.gasolina_brasil)} por litro, e o etanol ` +
@@ -476,7 +538,7 @@ const proximos = [
   PR(`Esta etapa entregou a definição das atividades de apoio ` +
      "decisório, o modelo dimensional e o processo de ETL em arquitetura medalhão, já implementado e validado " +
      `com dados reais. O trabalho foi dividido entre os cinco integrantes da equipe ${EQUIPE} conforme o ` +
-     "Quadro 10, e cada integrante responde pelos artefatos da sua frente no repositório."),
+     "Quadro 8, e cada integrante responde pelos artefatos da sua frente no repositório."),
   ...quadro("Quadro", "Papéis e responsabilidades na Primeira Etapa",
     ["Integrante", "Papel", "Responsabilidades e artefatos"],
     [
@@ -487,7 +549,7 @@ const proximos = [
       [STELLA, "Documentação e normalização ABNT", "Redação, revisão e formatação do relatório; referências e citações; figuras e quadros; conferência dos requisitos do roteiro do PI"],
     ], [4.2, 4.0, 7.8]),
   PR("A camada gold já está pronta para ser consumida por ferramentas de " +
-     "visualização, e as atividades previstas estão distribuídas no Quadro 11."),
+     "visualização, e as atividades previstas estão distribuídas no Quadro 9."),
   ...quadro("Quadro", "Planejamento da versão final e responsabilidades",
     ["Atividade", "Entregável", "Responsável"],
     [
@@ -497,6 +559,21 @@ const proximos = [
       ["Monitoramento de qualidade e segurança", "Painel de auditoria (anp_metadados); revisão de acessos e backup", INGRID],
       ["Vídeo de demonstração e documentação final", "Vídeo no repositório indicado; relatório final ABNT", STELLA],
     ], [5.8, 6.2, 4.0]),
+];
+
+const consideracoes = [
+  H1("6 Considerações parciais"),
+  PR("Os objetivos previstos para a Primeira Etapa foram atingidos. A fonte de dados escolhida mostrou-se " +
+     "adequada à proposta: é oficial, aberta, volumosa e rica em dimensões de análise, e o seu layout estável " +
+     "permitiu automatizar integralmente a extração. As atividades de apoio decisório foram traduzidas em " +
+     "perguntas de negócio, indicadores e um modelo dimensional em esquema estrela, e o processo de ETL, além de " +
+     "definido, foi implementado e executado com dados reais, com todas as verificações de integridade aprovadas."),
+  PR("A execução preliminar também evidenciou limitações que orientam as próximas etapas. A rejeição observada " +
+     "decorreu apenas de linhas vazias do arquivo de origem, o que indica boa qualidade da fonte, mas as demais " +
+     "regras ainda precisam ser exercitadas com um histórico mais longo. A estratégia de dimensão de mudança " +
+     "lenta do tipo 1 na dim_revenda não preserva o histórico cadastral das revendas, e o escopo atual não inclui " +
+     "o GLP nem dados de volume de vendas. Esses pontos, somados à visualização dos indicadores, à publicação em " +
+     "nuvem e ao vídeo de demonstração, compõem o planejamento da versão final apresentado no Quadro 9."),
 ];
 
 const referencias = [
@@ -512,7 +589,7 @@ const referencias = [
     "KIMBALL, R.; ROSS, M. **The data warehouse toolkit**: the definitive guide to dimensional modeling. 3. ed. Indianapolis: Wiley, 2013.",
     "MACHADO, F. N. R. **Banco de dados**: projeto e implementação. São Paulo: Saraiva/Érica, 2014.",
     "SHARDA, R.; DELEN, D.; TURBAN, E. **Business Intelligence e análise de dados para gestão do negócio**. 4. ed. Porto Alegre: Bookman, 2019.",
-  ].map((r) => new Paragraph({ alignment: AlignmentType.LEFT, spacing: { line: 240, after: 240 }, children: rico(r) })),
+  ].map((r) => new Paragraph({ alignment: AlignmentType.LEFT, spacing: { line: 240, after: 240 }, children: rico(r, { semAuto: true }) })),
 ];
 
 // ---------------------------------------------------------------- documento
@@ -536,9 +613,13 @@ const doc = new Document({
       { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
         run: { font: FONTE, size: 24, bold: true },
         paragraph: { spacing: { before: 360, after: 240, line: 360 }, keepNext: true, outlineLevel: 1 } },
-      ...["Figura", "Quadro"].map((r) => ({ id: `Legenda${r}`, name: `Legenda ${r}`, basedOn: "Normal", next: "Normal",
+      ...["Figura", "Quadro", "Tabela"].map((r) => ({ id: `Legenda${r}`, name: `Legenda ${r}`, basedOn: "Normal", next: "Normal",
         run: { font: FONTE, size: 20, bold: true },
         paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 60, line: 240 }, keepNext: true } })),
+      ...[["TOC1", "toc 1", 0], ["TOC2", "toc 2", 0.5], ["TOC3", "toc 3", 1.0], ["TableofFigures", "table of figures", 0]]
+        .map(([id, name, rec]) => ({ id, name, basedOn: "Normal", next: "Normal",
+          run: { font: FONTE, size: 24 },
+          paragraph: { spacing: { before: 0, after: 0, line: 360 }, indent: { left: CM(rec), right: CM(0.6) } } })),
       { id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
         run: { font: FONTE, size: 24 },
         paragraph: { spacing: { before: 240, after: 240, line: 360 }, keepNext: true, outlineLevel: 2 } },
@@ -549,10 +630,25 @@ const doc = new Document({
   sections: [
     { properties: { page: pagina }, children: [...capa] },
     { properties: { page: { ...pagina, pageNumbers: { start: 1 } } },
-      children: [...folhaRosto.slice(1), ...resumo, ...listaFig, ...listaQuad, ...sumario] },
+      children: [...folhaRosto.slice(1), ...resumo, ...listaFig, ...listaQuad, ...listaTab, ...sumario] },
     { properties: { page: pagina }, headers: { default: cabecalho },
-      children: [...introducao, ...visaoGeral, ...apoioDecisorio, ...etl, ...proximos, ...referencias] },
+      children: [...introducao, ...visaoGeral, ...apoioDecisorio, ...etl, ...proximos, ...consideracoes, ...referencias] },
   ],
 });
 
-Packer.toBuffer(doc).then((b) => { fs.writeFileSync(SAIDA, b); console.log("Relatório gerado:", SAIDA); });
+// troca os marcadores §SEQ:rótulo:n§ por campos SEQ com o resultado já preenchido
+function posProcessar(buf) {
+  const { unzipSync, zipSync, strFromU8, strToU8 } = require("fflate");
+  const arq = unzipSync(new Uint8Array(buf));
+  const xml = strFromU8(arq["word/document.xml"]).replace(
+    /<w:r>(<w:rPr>(?:(?!<\/w:rPr>).)*<\/w:rPr>)?<w:t(?: [^>]*)?>§SEQ:(\w+):(\d+)§<\/w:t><\/w:r>/g,
+    (_, rpr = "", rot, n) => `<w:r>${rpr}<w:fldChar w:fldCharType="begin"/></w:r>` +
+      `<w:r>${rpr}<w:instrText xml:space="preserve"> SEQ ${rot} \\* ARABIC </w:instrText></w:r>` +
+      `<w:r>${rpr}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rpr}<w:t>${n}</w:t></w:r>` +
+      `<w:r>${rpr}<w:fldChar w:fldCharType="end"/></w:r>`);
+  if (xml.includes("§SEQ:")) throw new Error("marcador de legenda não substituído");
+  arq["word/document.xml"] = strToU8(xml);
+  return Buffer.from(zipSync(arq));
+}
+
+Packer.toBuffer(doc).then((b) => { fs.writeFileSync(SAIDA, posProcessar(b)); console.log("Relatório gerado:", SAIDA); });

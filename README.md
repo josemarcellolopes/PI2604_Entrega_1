@@ -13,7 +13,7 @@ no **MySQL**, processado com **Python + Apache Spark (PySpark)** e totalmente co
 | **Disciplina** | Projeto Integrador: Apoio Decisório aos Negócios (5º semestre) |
 | **Equipe** | PI2604 |
 | **Professora orientadora** | Carolina Penteado Gerace Bouix |
-| **Etapa** | Primeira Etapa entregue (40% da nota); versão final em andamento |
+| **Etapa** | Primeira Etapa (versão preliminar, 40% da nota) pronta para envio; versão final em andamento |
 | **Ano** | 2026 |
 
 ## Equipe e responsabilidades
