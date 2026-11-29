@@ -1,0 +1,13 @@
+.env
+data/landing/*
+!data/landing/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+.DS_Store
+~$*.docx
+node_modules/
+package-lock.json

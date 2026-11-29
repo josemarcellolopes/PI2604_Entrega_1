@@ -1,0 +1,129 @@
+{
+  "id_lote": "20261129010127-dc5e13",
+  "periodos": [
+    "2025-01",
+    "2025-02"
+  ],
+  "bronze_por_periodo": [
+    {
+      "periodo": "2025-01",
+      "linhas": 429523
+    },
+    {
+      "periodo": "2025-02",
+      "linhas": 384208
+    }
+  ],
+  "bronze_total": 813731,
+  "silver_total": 804617,
+  "rejeitados_total": 9114,
+  "taxa_rejeicao": 1.12,
+  "rejeitados_por_motivo": [
+    {
+      "motivo": "LINHA_VAZIA",
+      "qtd": 9114
+    }
+  ],
+  "outliers": 15497.0,
+  "gold": {
+    "fato_preco_combustivel": 804617,
+    "dim_tempo": 365,
+    "dim_produto": 6,
+    "dim_localidade": 419,
+    "dim_revenda": 8706,
+    "dim_bandeira": 49,
+    "agg_preco_mensal_uf_produto": 1785,
+    "agg_preco_mensal_bandeira": 2641
+  },
+  "data_min": "01/01/2025",
+  "data_max": "31/12/2025",
+  "duracao_total_seg": 291,
+  "verificacoes_ok": 13,
+  "verificacoes_total": 13,
+  "verificacoes": [
+    [
+      "bronze",
+      "[2025-01] linhas Spark = linhas do arquivo",
+      "OK",
+      "429523 / 429523"
+    ],
+    [
+      "bronze",
+      "[2025-01] arquivo não vazio",
+      "OK",
+      "429523"
+    ],
+    [
+      "bronze",
+      "[2025-01] linhas gravadas = linhas lidas",
+      "OK",
+      "429523 / 429523"
+    ],
+    [
+      "bronze",
+      "[2025-02] linhas Spark = linhas do arquivo",
+      "OK",
+      "384208 / 384208"
+    ],
+    [
+      "bronze",
+      "[2025-02] arquivo não vazio",
+      "OK",
+      "384208"
+    ],
+    [
+      "bronze",
+      "[2025-02] linhas gravadas = linhas lidas",
+      "OK",
+      "384208 / 384208"
+    ],
+    [
+      "silver",
+      "conservação: lidas = válidas + rejeitadas",
+      "OK",
+      "813731 = 804617 + 9114"
+    ],
+    [
+      "silver",
+      "taxa de rejeição <= 5%",
+      "OK",
+      "1.12%"
+    ],
+    [
+      "silver",
+      "unicidade de id_registro",
+      "OK",
+      "804617 / 804617"
+    ],
+    [
+      "silver",
+      "percentual de outliers (IQR) <= 5%",
+      "OK",
+      "15497 (1.93%)"
+    ],
+    [
+      "gold",
+      "fato contém todas as linhas da silver",
+      "OK",
+      "804617 / 804617"
+    ],
+    [
+      "gold",
+      "reconciliação SUM(valor_venda) silver x fato",
+      "OK",
+      "0.000"
+    ],
+    [
+      "gold",
+      "fato sem chaves órfãs em dim_tempo",
+      "OK",
+      "0"
+    ]
+  ],
+  "exemplo": {
+    "ano_mes": "2025-12",
+    "gasolina_brasil": 6.19,
+    "ufs_etanol": 3,
+    "spread_bandeira": 0.181
+  }
+}
