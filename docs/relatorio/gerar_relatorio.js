@@ -19,9 +19,10 @@ const brl = (n) => "R$ " + Number(n).toLocaleString("pt-BR", { minimumFractionDi
 // Integrantes da equipe em ordem alfabética (collation pt-BR)
 const INTEGRANTES = [
   "José Marcello Lopes de Oliveira", "Airon Leonardo do Monte Rufino", "Ingrid Couto Rosin",
-  "João Pedro Lopes dos Santos", "Stella de Lima Bezerra",
+  "João Pedro Lopes dos Santos", "Stella de Lima Bezerra", "Juliano Detoni",
+  "Douglas Neitzke Da Silva", "Patrick Jose Rangel Penna",
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
-const [AIRON, INGRID, JOAO, JOSE, STELLA] = INTEGRANTES;
+const [AIRON, DOUGLAS, INGRID, JOAO, JOSE, JULIANO, PATRICK, STELLA] = INTEGRANTES;
 const MAIUSC = (n) => n.toLocaleUpperCase("pt-BR");
 const INSTITUICAO = "CENTRO UNIVERSITÁRIO SENAC";
 const INSTITUICAO_TEXTO = "Centro Universitário Senac (Senac EAD)";
@@ -537,15 +538,18 @@ const proximos = [
   H1("5 Organização da equipe e próximos passos"),
   PR(`Esta etapa entregou a definição das atividades de apoio ` +
      "decisório, o modelo dimensional e o processo de ETL em arquitetura medalhão, já implementado e validado " +
-     `com dados reais. O trabalho foi dividido entre os cinco integrantes da equipe ${EQUIPE} conforme o ` +
+     `com dados reais. O trabalho foi dividido entre os oito integrantes da equipe ${EQUIPE} conforme o ` +
      "Quadro 8, e cada integrante responde pelos artefatos da sua frente no repositório."),
   ...quadro("Quadro", "Papéis e responsabilidades na Primeira Etapa",
     ["Integrante", "Papel", "Responsabilidades e artefatos"],
     [
       [AIRON, "Engenharia de dados – extração e bronze", "Pesquisa e escolha da fonte ANP; dicionário de dados (Quadro 1); módulo de extração (download, validação de layout, manifesto); ingestão na camada bronze"],
+      [DOUGLAS, "Apoio em engenharia de dados – extração e bronze", "Conferência do dicionário de dados com o layout dos arquivos da ANP; testes do download e da validação de layout; verificação da carga na camada bronze"],
       [INGRID, "Qualidade de dados – silver", "Regras de limpeza, padronização e validação; quarentena; deduplicação e outliers; testes unitários automatizados"],
       [JOAO, "Modelagem dimensional – gold", "Perguntas de negócio e KPIs; esquema estrela (fato e dimensões); tabelas agregadas e visões analíticas"],
-      [JOSE, "Arquitetura e infraestrutura (coordenação técnica)", "Arquitetura medalhão; ambiente Docker (MySQL e cluster Spark); orquestração, auditoria e segurança de acesso; integração do código no repositório"],
+      [JOSE, "Tech lead; arquitetura e infraestrutura", "Liderança técnica da equipe: decisões de arquitetura e de tecnologia, divisão das frentes de trabalho e revisão do código dos demais integrantes; arquitetura medalhão; ambiente Docker (MySQL e cluster Spark); orquestração, auditoria e segurança de acesso; integração do código no repositório"],
+      [JULIANO, "Apoio em modelagem dimensional – gold", "Validação dos KPIs e das perguntas de negócio; conferência das tabelas agregadas e das visões analíticas com consultas SQL"],
+      [PATRICK, "Apoio em arquitetura e infraestrutura", "Testes de execução do ambiente Docker e do pipeline completo; revisão dos scripts SQL de criação dos esquemas; apoio à auditoria"],
       [STELLA, "Documentação e normalização ABNT", "Redação, revisão e formatação do relatório; referências e citações; figuras e quadros; conferência dos requisitos do roteiro do PI"],
     ], [4.2, 4.0, 7.8]),
   PR("A camada gold já está pronta para ser consumida por ferramentas de " +
@@ -554,9 +558,13 @@ const proximos = [
     ["Atividade", "Entregável", "Responsável"],
     [
       ["Painéis de visualização conectados ao modelo dimensional", "Painéis no Metabase (ou ferramenta indicada)", JOAO],
+      ["Liderança técnica (tech lead)", "Decisões técnicas, revisão e integração das entregas de todas as frentes", JOSE],
       ["Publicação da solução em nuvem", "Containers e banco em provedor cloud indicado", JOSE],
+      ["Consultas SQL de apoio aos painéis", "Consultas e visões validadas para cada indicador", JULIANO],
+      ["Apoio à publicação em nuvem", "Roteiro de implantação e testes do ambiente publicado", PATRICK],
       ["Carga incremental e publicação dos códigos", "Novos semestres via ANP_PERIODOS; repositório com histórico de commits", AIRON],
       ["Monitoramento de qualidade e segurança", "Painel de auditoria (anp_metadados); revisão de acessos e backup", INGRID],
+      ["Testes da carga incremental", "Validação dos novos semestres carregados nas camadas bronze e silver", DOUGLAS],
       ["Vídeo de demonstração e documentação final", "Vídeo no repositório indicado; relatório final ABNT", STELLA],
     ], [5.8, 6.2, 4.0]),
 ];

@@ -13,9 +13,12 @@ relatório traz apenas os nomes. Cada integrante deve informar:
 | Integrante | Matrícula | Turma |
 | --- | --- | --- |
 | Airon Leonardo do Monte Rufino | | |
+| Douglas Neitzke Da Silva | | |
 | Ingrid Couto Rosin | | |
 | João Pedro Lopes dos Santos | | |
 | José Marcello Lopes de Oliveira | | |
+| Juliano Detoni | | |
+| Patrick Jose Rangel Penna | | |
 | Stella de Lima Bezerra | | |
 
 Série/semestre: 5º semestre (já consta). Com os dados em mãos, basta incluí-los na constante `INTEGRANTES`

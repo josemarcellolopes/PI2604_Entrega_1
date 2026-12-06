@@ -21,9 +21,12 @@ no **MySQL**, processado com **Python + Apache Spark (PySpark)** e totalmente co
 | Integrante | Primeira Etapa | Versão final |
 | --- | --- | --- |
 | Airon Leonardo do Monte Rufino | Engenharia de dados: fonte ANP, dicionário de dados, extração e camada **bronze** (`etl/pipeline/extract`, `etl/pipeline/bronze`) | Carga incremental de novos semestres e publicação dos códigos no repositório |
+| Douglas Neitzke Da Silva | Apoio em engenharia de dados: conferência do dicionário de dados, testes da extração e da camada **bronze** | Testes da carga incremental de novos semestres |
 | Ingrid Couto Rosin | Qualidade de dados: regras, quarentena, deduplicação, outliers e testes da camada **silver** (`etl/pipeline/silver`, `etl/tests`) | Monitoramento de qualidade e segurança (auditoria, acessos, backup) |
 | João Pedro Lopes dos Santos | Modelagem dimensional: perguntas de negócio, KPIs, esquema estrela, agregados e views da camada **gold** (`etl/pipeline/gold`, `docker/mysql/init/04*`, `05*`) | Painéis de visualização (Metabase ou ferramenta indicada) |
-| José Marcello Lopes de Oliveira | Arquitetura e infraestrutura (coordenação técnica): Docker, MySQL, cluster Spark, orquestração e auditoria (`docker/`, `docker-compose.yml`, `etl/main.py`, `etl/pipeline/common`) | Publicação da solução em nuvem |
+| José Marcello Lopes de Oliveira | *Tech lead* da equipe (decisões técnicas, divisão das frentes, revisão e integração do código) e arquitetura e infraestrutura: Docker, MySQL, cluster Spark, orquestração e auditoria (`docker/`, `docker-compose.yml`, `etl/main.py`, `etl/pipeline/common`) | *Tech lead* da versão final e publicação da solução em nuvem |
+| Juliano Detoni | Apoio em modelagem dimensional: validação dos KPIs, agregados e views da camada **gold** com consultas SQL | Consultas SQL de apoio aos painéis |
+| Patrick Jose Rangel Penna | Apoio em arquitetura e infraestrutura: testes do ambiente Docker e do pipeline completo, revisão dos scripts SQL | Apoio à publicação em nuvem |
 | Stella de Lima Bezerra | Documentação e normalização ABNT: relatório, referências, figuras e quadros (`docs/`) | Vídeo de demonstração e documentação final |
 
 ## Arquitetura
