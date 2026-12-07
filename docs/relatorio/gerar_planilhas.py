@@ -5,7 +5,7 @@
 - Planilha da atividade individual: uma por integrante, com a produção de cada um em tópicos.
 
 O conteúdo vem do Quadro 8 do relatório e é um RASCUNHO: cada integrante deve revisar a própria
-planilha e preencher as células amarelas (turma, data e confirmação).
+planilha e preencher as células amarelas (data e confirmação).
 
 Cada integrante entrega o próprio pacote: a saída tem uma pasta por integrante com o relatório em PDF
 (copiado de <pasta_de_saida>/PI2604_Etapa1_Relatorio_ANP.pdf, se existir), a planilha da equipe e a
@@ -25,6 +25,7 @@ EQUIPE = "PI2604"
 CURSO = "Superior de Tecnologia em Banco de Dados – Centro Universitário Senac (Senac EAD)"
 DISCIPLINA = "Projeto Integrador: Apoio Decisório aos Negócios (5º semestre)"
 PROFESSORA = "Carolina Penteado Gerace Bouix"
+TURMA = "2604"
 ETAPA = "Primeira Etapa – versão preliminar (40% da nota)"
 TITULO = ("Painel de inteligência de preços de combustíveis: pipeline de dados em arquitetura "
           "medalhão com Apache Spark e MySQL")
@@ -199,7 +200,7 @@ def planilha_individual(m, saida: Path):
     prox = _bloco_identificacao(ws, [
         ("Integrante", m["nome"], False),
         ("Matrícula", m["matricula"], not m["matricula"]),
-        ("Turma", "", True),
+        ("Turma", TURMA, False),
         ("Equipe", EQUIPE, False),
         ("Curso", CURSO, False),
         ("Disciplina", DISCIPLINA, False),
@@ -229,6 +230,7 @@ def planilha_equipe(saida: Path):
     ws["A1"].font = _f(True, size=13)
     prox = _bloco_identificacao(ws, [
         ("Equipe", EQUIPE, False),
+        ("Turma", TURMA, False),
         ("Título do trabalho", TITULO, False),
         ("Curso", CURSO, False),
         ("Disciplina", DISCIPLINA, False),
@@ -250,8 +252,8 @@ def planilha_equipe(saida: Path):
     _cabecalho(wi, 1, ["Integrante", "Matrícula", "Turma", "Papel na Primeira Etapa",
                        "Planilha individual entregue (S/N)"], [34, 14, 12, 46, 20])
     for k, m in enumerate(INTEGRANTES, start=2):
-        _linha(wi, k, [m["nome"], m["matricula"], "", m["papel"], ""],
-               preencher=(3, 5) if m["matricula"] else (2, 3, 5))
+        _linha(wi, k, [m["nome"], m["matricula"], TURMA, m["papel"], ""],
+               preencher=(5,) if m["matricula"] else (2, 5))
     wi.freeze_panes = "A2"
     wb.save(saida)
 

@@ -35,9 +35,10 @@ const MATRICULAS = {
   [PATRICK]: "1143028349",
   [STELLA]: "1143125743",
 };
-const TURMAS = {};
-const identificacao = (n) => [MAIUSC(n), MATRICULAS[n] && `MATRÍCULA ${MATRICULAS[n]}`,
-  TURMAS[n] && `TURMA ${TURMAS[n]}`].filter(Boolean).join(" – ");
+// Turma comum a todos os integrantes: aparece uma vez na folha de rosto, junto da equipe
+const TURMA = "2604";
+const identificacao = (n) => [MAIUSC(n), MATRICULAS[n] && `MATRÍCULA ${MATRICULAS[n]}`]
+  .filter(Boolean).join(" – ");
 const INSTITUICAO = "CENTRO UNIVERSITÁRIO SENAC";
 const INSTITUICAO_TEXTO = "Centro Universitário Senac (Senac EAD)";
 const CURSO = "SUPERIOR DE TECNOLOGIA EM BANCO DE DADOS";
@@ -215,7 +216,7 @@ const folhaRosto = [
   centro(TITULO, { bold: true, size: 28 }),
   ...vazio(2),
   ...INTEGRANTES.map((n) => centro(identificacao(n))),
-  centro(`EQUIPE ${EQUIPE}`, { bold: true }),
+  centro(`EQUIPE ${EQUIPE} – TURMA ${TURMA}`, { bold: true }),
   ...vazio(2),
   new Paragraph({
     alignment: AlignmentType.JUSTIFIED, indent: { left: CM(8) }, spacing: { line: 240 },

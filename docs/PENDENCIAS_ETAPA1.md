@@ -5,25 +5,25 @@ da Primeira Etapa e o roteiro "Projeto integrador: Apoio decisório aos negócio
 
 ## 1. Pendente antes do envio
 
-### 1.1 Dados de identificação dos integrantes (obrigatório; afeta o critério "Atendimento a normas ABNT")
+### 1.1 Dados de identificação dos integrantes (concluído)
 
 O item 8.5 do Manual do PI pede, na folha de rosto: **número de matrícula, curso, série e turma**. Curso e
-série (5º semestre) já constam. A folha de rosto já mostra a matrícula dos 8 integrantes; falta
-a turma de todos:
+série (5º semestre) já constam. Concluído: a folha de rosto mostra a matrícula dos 8 integrantes e a turma 2604
+(comum a todos, na linha da equipe). Professora orientadora: Carolina Penteado Gerace Bouix.
 
 | Integrante | Matrícula | Turma |
 | --- | --- | --- |
-| Airon Leonardo do Monte Rufino | 1143049053 | |
-| Douglas Neitzke Da Silva | 1143119869 | |
-| Ingrid Couto Rosin | 1142538188 | |
-| João Pedro Lopes dos Santos | 1142746597 | |
-| José Marcello Lopes de Oliveira | 1141535014 | |
-| Juliano Detoni | 1143157062 | |
-| Patrick Jose Rangel Penna | 1143028349 | |
-| Stella de Lima Bezerra | 1143125743 | |
+| Airon Leonardo do Monte Rufino | 1143049053 | 2604 |
+| Douglas Neitzke Da Silva | 1143119869 | 2604 |
+| Ingrid Couto Rosin | 1142538188 | 2604 |
+| João Pedro Lopes dos Santos | 1142746597 | 2604 |
+| José Marcello Lopes de Oliveira | 1141535014 | 2604 |
+| Juliano Detoni | 1143157062 | 2604 |
+| Patrick Jose Rangel Penna | 1143028349 | 2604 |
+| Stella de Lima Bezerra | 1143125743 | 2604 |
 
-Série/semestre: 5º semestre (já consta). Com os dados em mãos, basta incluí-los nas constantes `MATRICULAS`
-e `TURMAS` de `docs/relatorio/gerar_relatorio.js` e gerar o relatório de novo (`make relatorio`).
+Série/semestre: 5º semestre (já consta). Os dados ficam nas constantes `MATRICULAS` e `TURMA` de
+`docs/relatorio/gerar_relatorio.js` e em `docs/relatorio/gerar_planilhas.py`.
 
 ### 1.2 Conferência com o Guia de normalização do Senac (responsável: Stella)
 
@@ -36,10 +36,19 @@ e os modelos do Manual do PI. Conferir no guia:
 - se o guia pede listas separadas de quadros e de tabelas (adotado) ou uma lista única de ilustrações;
 - se exige *abstract* (resumo em língua estrangeira), que o roteiro deste PI não lista como obrigatório.
 
-### 1.3 Gerar o PDF de envio
+### 1.3 Gerar o PDF de envio (concluído em 07/12/2026)
+
+PDF exportado pelo Word (24 páginas, paginação do sumário conferida) em
+`entregaveis/etapa1/PI2604_Etapa1_Relatorio_ANP.pdf` e copiado para a pasta de cada integrante. Para gerar de novo:
 
 Abrir o `.docx` no Word e exportar para PDF. Se algum texto for alterado manualmente no Word, antes de exportar
 selecione tudo (Cmd+A) e pressione F9 para atualizar sumário e listas.
+
+### 1.4 Envio no Blackboard (cada integrante)
+
+Cada integrante revisa a própria planilha individual em `entregaveis/etapa1/<Nome>/`, preenche as células
+amarelas (confirmação e data) e envia os três arquivos da sua pasta: relatório em PDF, planilha da equipe e
+planilha individual.
 
 ## 2. Correções aplicadas nesta revisão
 
@@ -53,7 +62,7 @@ selecione tudo (Cmd+A) e pressione F9 para atualizar sumário e listas.
 | 7 | Nova seção "6 Considerações parciais" | após a seção 5 |
 | 8 | Paginação conferida pela exportação em PDF do próprio Word; sumário e listas batem com as páginas reais | `PAGINAS` no gerador |
 | 10 | Equipe ampliada para 8 integrantes (Douglas, Juliano e Patrick) nos Quadros 8 e 9, capa e folha de rosto; José Marcello como *tech lead* | seção 5 e pré-textuais |
-| 11 | Matrículas na folha de rosto (`MATRICULAS`/`TURMAS` no gerador) e no README | folha de rosto |
+| 11 | Matrículas na folha de rosto (`MATRICULAS`/`TURMA` no gerador) e no README | folha de rosto |
 | 12 | Capa e folha de rosto na ordem dos Anexos 1 e 2 do Manual do PI: título antes dos nomes dos autores | capa e folha de rosto |
 | 13 | Paginação conferida de novo no Word em 06/12/2026 (24 páginas): seção 6 passou para a página 22 e Referências para a 23 | `PAGINAS` no gerador |
 | 9 | README: status alterado para "pronta para envio" | `README.md` |

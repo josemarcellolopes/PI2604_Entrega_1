@@ -12,8 +12,9 @@ no **MySQL**, processado com **Python + Apache Spark (PySpark)** e totalmente co
 | **Curso** | Superior de Tecnologia em Banco de Dados |
 | **Disciplina** | Projeto Integrador: Apoio Decisório aos Negócios (5º semestre) |
 | **Equipe** | PI2604 |
+| **Turma** | 2604 |
 | **Professora orientadora** | Carolina Penteado Gerace Bouix |
-| **Etapa** | Primeira Etapa (versão preliminar, 40% da nota) em revisão final: falta a turma dos integrantes (ver `docs/PENDENCIAS_ETAPA1.md`); versão final em andamento |
+| **Etapa** | Primeira Etapa (versão preliminar, 40% da nota) em revisão final: falta exportar o PDF e enviar (ver `docs/PENDENCIAS_ETAPA1.md`); versão final em andamento |
 | **Ano** | 2026 |
 
 ## Equipe e responsabilidades
