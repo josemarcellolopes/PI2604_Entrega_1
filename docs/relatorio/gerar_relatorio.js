@@ -24,6 +24,19 @@ const INTEGRANTES = [
 ].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const [AIRON, DOUGLAS, INGRID, JOAO, JOSE, JULIANO, PATRICK, STELLA] = INTEGRANTES;
 const MAIUSC = (n) => n.toLocaleUpperCase("pt-BR");
+// Matrícula e turma por integrante (item 8.5 do Manual do PI: exigidas na folha de rosto)
+const MATRICULAS = {
+  [AIRON]: "1143049053",
+  [DOUGLAS]: "1143119869",
+  [INGRID]: "1142538188",
+  [JOAO]: "1142746597",
+  [JOSE]: "1141535014",
+  [PATRICK]: "1143028349",
+  [STELLA]: "1143125743",
+};
+const TURMAS = {};
+const identificacao = (n) => [MAIUSC(n), MATRICULAS[n] && `MATRÍCULA ${MATRICULAS[n]}`,
+  TURMAS[n] && `TURMA ${TURMAS[n]}`].filter(Boolean).join(" – ");
 const INSTITUICAO = "CENTRO UNIVERSITÁRIO SENAC";
 const INSTITUICAO_TEXTO = "Centro Universitário Senac (Senac EAD)";
 const CURSO = "SUPERIOR DE TECNOLOGIA EM BANCO DE DADOS";
@@ -182,11 +195,12 @@ const capa = [
   centro(CURSO, { bold: true, size: 28 }),
   centro("PROJETO INTEGRADOR: APOIO DECISÓRIO AOS NEGÓCIOS", { bold: true, size: 28 }),
   ...vazio(3),
+  // Ordem do Anexo 1 do Manual do PI: título antes dos autores (ordem alfabética)
+  centro(TITULO, { bold: true, size: 28 }),
+  ...vazio(3),
   ...INTEGRANTES.map((n) => centro(MAIUSC(n))),
   centro(`EQUIPE ${EQUIPE}`, { bold: true }),
-  ...vazio(3),
-  centro(TITULO, { bold: true, size: 28 }),
-  ...vazio(7),
+  ...vazio(6),
   centro(LOCAL), centro(ANO),
 ];
 
@@ -194,19 +208,21 @@ const folhaRosto = [
   quebra(),
   centro(INSTITUICAO, { bold: true, size: 28 }),
   centro(CURSO, { bold: true, size: 28 }),
-  ...vazio(1),
-  ...INTEGRANTES.map((n) => centro(MAIUSC(n))),
+  centro("PROJETO INTEGRADOR: APOIO DECISÓRIO AOS NEGÓCIOS", { bold: true, size: 28 }),
+  ...vazio(2),
+  // Ordem do Anexo 2 do Manual do PI: título, autores com identificação (item 8.5) e natureza do trabalho
+  centro(TITULO, { bold: true, size: 28 }),
+  ...vazio(2),
+  ...INTEGRANTES.map((n) => centro(identificacao(n))),
   centro(`EQUIPE ${EQUIPE}`, { bold: true }),
   ...vazio(2),
-  centro(TITULO, { bold: true, size: 28 }),
-  ...vazio(3),
   new Paragraph({
     alignment: AlignmentType.JUSTIFIED, indent: { left: CM(8) }, spacing: { line: 240 },
     children: [txt(`Trabalho da disciplina ${DISCIPLINA}, desenvolvido pela equipe ${EQUIPE} como exigência ` +
       "para a obtenção de nota parcial do curso Superior de " +
       `Tecnologia em Banco de Dados – ${INSTITUICAO_TEXTO}, sob orientação da Professora ${PROFESSORA}.`, { size: 22 })],
   }),
-  ...vazio(6),
+  ...vazio(3),
   centro(LOCAL), centro(ANO),
 ];
 
@@ -247,8 +263,8 @@ const PAGINAS = {
     [1, "4 DEFINIÇÃO DO PROCESSO DE EXTRAÇÃO, TRANSFORMAÇÃO E CARGA (ETL)", 16], [2, "4.1 Extração", 16],
     [2, "4.2 Camada bronze", 17], [2, "4.3 Camada silver", 17], [2, "4.4 Camada gold", 18],
     [2, "4.5 Orquestração, auditoria e segurança", 18], [2, "4.6 Resultados da execução preliminar", 18],
-    [1, "5 ORGANIZAÇÃO DA EQUIPE E PRÓXIMOS PASSOS", 20], [1, "6 CONSIDERAÇÕES PARCIAIS", 21],
-    [1, "REFERÊNCIAS", 22],
+    [1, "5 ORGANIZAÇÃO DA EQUIPE E PRÓXIMOS PASSOS", 20], [1, "6 CONSIDERAÇÕES PARCIAIS", 22],
+    [1, "REFERÊNCIAS", 23],
   ],
 };
 const entradaLista = (texto, pagina, nivel = 1, negrito = false) => new Paragraph({

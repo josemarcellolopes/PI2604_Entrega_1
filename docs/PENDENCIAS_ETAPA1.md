@@ -1,28 +1,29 @@
 # Pendências da Primeira Etapa (versão preliminar)
 
 Revisão do relatório `docs/relatorio/PI_Etapa1_Relatorio_ANP.docx` comparado com o Manual do PI, os slides
-da Primeira Etapa e o roteiro "Projeto integrador: Apoio decisório aos negócios". Situação em 29/11/2026.
+da Primeira Etapa e o roteiro "Projeto integrador: Apoio decisório aos negócios". Situação em 06/12/2026.
 
 ## 1. Pendente antes do envio
 
 ### 1.1 Dados de identificação dos integrantes (obrigatório; afeta o critério "Atendimento a normas ABNT")
 
-O item 8.5 do Manual do PI pede, na folha de rosto: **número de matrícula, curso, série e turma**. Hoje o
-relatório traz apenas os nomes. Cada integrante deve informar:
+O item 8.5 do Manual do PI pede, na folha de rosto: **número de matrícula, curso, série e turma**. Curso e
+série (5º semestre) já constam. A folha de rosto já mostra a matrícula de quem informou; falta a matrícula
+de Juliano e a turma de todos:
 
 | Integrante | Matrícula | Turma |
 | --- | --- | --- |
-| Airon Leonardo do Monte Rufino | | |
-| Douglas Neitzke Da Silva | | |
-| Ingrid Couto Rosin | | |
-| João Pedro Lopes dos Santos | | |
-| José Marcello Lopes de Oliveira | | |
+| Airon Leonardo do Monte Rufino | 1143049053 | |
+| Douglas Neitzke Da Silva | 1143119869 | |
+| Ingrid Couto Rosin | 1142538188 | |
+| João Pedro Lopes dos Santos | 1142746597 | |
+| José Marcello Lopes de Oliveira | 1141535014 | |
 | Juliano Detoni | | |
-| Patrick Jose Rangel Penna | | |
-| Stella de Lima Bezerra | | |
+| Patrick Jose Rangel Penna | 1143028349 | |
+| Stella de Lima Bezerra | 1143125743 | |
 
-Série/semestre: 5º semestre (já consta). Com os dados em mãos, basta incluí-los na constante `INTEGRANTES`
-e no bloco `folhaRosto` de `docs/relatorio/gerar_relatorio.js` e gerar o relatório de novo (`make relatorio`).
+Série/semestre: 5º semestre (já consta). Com os dados em mãos, basta incluí-los nas constantes `MATRICULAS`
+e `TURMAS` de `docs/relatorio/gerar_relatorio.js` e gerar o relatório de novo (`make relatorio`).
 
 ### 1.2 Conferência com o Guia de normalização do Senac (responsável: Stella)
 
@@ -30,7 +31,8 @@ O roteiro (item 3.1) manda seguir o *Guia de normalização de monografias, diss
 na Biblioteca do Portal Senac. Esse guia não está no repositório, então os pontos abaixo seguiram a NBR 14724
 e os modelos do Manual do PI. Conferir no guia:
 
-- modelo exato de capa e folha de rosto (logotipo, ordem dos elementos, fonte 14 nos títulos);
+- modelo exato de capa e folha de rosto (logotipo, fonte 14 nos títulos); a ordem dos elementos já segue os
+  Anexos 1 e 2 do Manual do PI (título antes dos autores);
 - se o guia pede listas separadas de quadros e de tabelas (adotado) ou uma lista única de ilustrações;
 - se exige *abstract* (resumo em língua estrangeira), que o roteiro deste PI não lista como obrigatório.
 
@@ -50,6 +52,10 @@ selecione tudo (Cmd+A) e pressione F9 para atualizar sumário e listas.
 | 6 | Antigos Quadros 8 e 9 (só dados numéricos) viraram Tabelas 1 e 2 no padrão IBGE, com Lista de tabelas; os quadros seguintes foram renumerados (8 e 9) | 4.6 e seção 5 |
 | 7 | Nova seção "6 Considerações parciais" | após a seção 5 |
 | 8 | Paginação conferida pela exportação em PDF do próprio Word; sumário e listas batem com as páginas reais | `PAGINAS` no gerador |
+| 10 | Equipe ampliada para 8 integrantes (Douglas, Juliano e Patrick) nos Quadros 8 e 9, capa e folha de rosto; José Marcello como *tech lead* | seção 5 e pré-textuais |
+| 11 | Matrículas na folha de rosto (`MATRICULAS`/`TURMAS` no gerador) e no README | folha de rosto |
+| 12 | Capa e folha de rosto na ordem dos Anexos 1 e 2 do Manual do PI: título antes dos nomes dos autores | capa e folha de rosto |
+| 13 | Paginação conferida de novo no Word em 06/12/2026 (24 páginas): seção 6 passou para a página 22 e Referências para a 23 | `PAGINAS` no gerador |
 | 9 | README: status alterado para "pronta para envio" | `README.md` |
 
 Também foram corrigidos dois defeitos encontrados na conferência da paginação:
