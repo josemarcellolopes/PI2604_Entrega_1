@@ -8,8 +8,8 @@ da Primeira Etapa e o roteiro "Projeto integrador: Apoio decisório aos negócio
 ### 1.1 Dados de identificação dos integrantes (obrigatório; afeta o critério "Atendimento a normas ABNT")
 
 O item 8.5 do Manual do PI pede, na folha de rosto: **número de matrícula, curso, série e turma**. Curso e
-série (5º semestre) já constam. A folha de rosto já mostra a matrícula de quem informou; falta a matrícula
-de Juliano e a turma de todos:
+série (5º semestre) já constam. A folha de rosto já mostra a matrícula dos 8 integrantes; falta
+a turma de todos:
 
 | Integrante | Matrícula | Turma |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ de Juliano e a turma de todos:
 | Ingrid Couto Rosin | 1142538188 | |
 | João Pedro Lopes dos Santos | 1142746597 | |
 | José Marcello Lopes de Oliveira | 1141535014 | |
-| Juliano Detoni | | |
+| Juliano Detoni | 1143157062 | |
 | Patrick Jose Rangel Penna | 1143028349 | |
 | Stella de Lima Bezerra | 1143125743 | |
 

@@ -13,7 +13,7 @@ no **MySQL**, processado com **Python + Apache Spark (PySpark)** e totalmente co
 | **Disciplina** | Projeto Integrador: Apoio Decisório aos Negócios (5º semestre) |
 | **Equipe** | PI2604 |
 | **Professora orientadora** | Carolina Penteado Gerace Bouix |
-| **Etapa** | Primeira Etapa (versão preliminar, 40% da nota) em revisão final: falta a matrícula de 1 integrante e a turma (ver `docs/PENDENCIAS_ETAPA1.md`); versão final em andamento |
+| **Etapa** | Primeira Etapa (versão preliminar, 40% da nota) em revisão final: falta a turma dos integrantes (ver `docs/PENDENCIAS_ETAPA1.md`); versão final em andamento |
 | **Ano** | 2026 |
 
 ## Equipe e responsabilidades
@@ -25,7 +25,7 @@ no **MySQL**, processado com **Python + Apache Spark (PySpark)** e totalmente co
 | Ingrid Couto Rosin | 1142538188 | Qualidade de dados: regras, quarentena, deduplicação, outliers e testes da camada **silver** (`etl/pipeline/silver`, `etl/tests`) | Monitoramento de qualidade e segurança (auditoria, acessos, backup) |
 | João Pedro Lopes dos Santos | 1142746597 | Modelagem dimensional: perguntas de negócio, KPIs, esquema estrela, agregados e views da camada **gold** (`etl/pipeline/gold`, `docker/mysql/init/04*`, `05*`) | Painéis de visualização (Metabase ou ferramenta indicada) |
 | José Marcello Lopes de Oliveira | 1141535014 | *Tech lead* da equipe (decisões técnicas, divisão das frentes, revisão e integração do código) e arquitetura e infraestrutura: Docker, MySQL, cluster Spark, orquestração e auditoria (`docker/`, `docker-compose.yml`, `etl/main.py`, `etl/pipeline/common`) | *Tech lead* da versão final e publicação da solução em nuvem |
-| Juliano Detoni |  | Apoio em modelagem dimensional: validação dos KPIs, agregados e views da camada **gold** com consultas SQL | Consultas SQL de apoio aos painéis |
+| Juliano Detoni | 1143157062 | Apoio em modelagem dimensional: validação dos KPIs, agregados e views da camada **gold** com consultas SQL | Consultas SQL de apoio aos painéis |
 | Patrick Jose Rangel Penna | 1143028349 | Apoio em arquitetura e infraestrutura: testes do ambiente Docker e do pipeline completo, revisão dos scripts SQL | Apoio à publicação em nuvem |
 | Stella de Lima Bezerra | 1143125743 | Documentação e normalização ABNT: relatório, referências, figuras e quadros (`docs/`) | Vídeo de demonstração e documentação final |
 

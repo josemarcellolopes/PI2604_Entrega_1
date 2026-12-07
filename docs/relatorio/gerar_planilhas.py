@@ -81,7 +81,7 @@ INTEGRANTES = [
         ],
     },
     {
-        "nome": "Juliano Detoni", "matricula": "",
+        "nome": "Juliano Detoni", "matricula": "1143157062",
         "papel": "Apoio em modelagem dimensional – gold",
         "itens": [
             ("Perguntas de negócio e KPIs", "Validação dos indicadores e das perguntas de negócio", "3.2; Quadro 3", "—"),
